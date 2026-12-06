@@ -11,8 +11,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   // Il middleware (proxy.ts) garantisce già che qui arrivi solo un utente
   // loggato; il controllo "user ?" è solo una guardia difensiva.
   const permessi = user ? await leggiPermessi(supabase, user.id) : null;
+  // "sicurezza" non viene mostrata nel menu: resta raggiungibile dal suo URL
+  // diretto (link/card nell'Arcobaleno Hub) e resta protetta dalla pagina
+  // stessa (solo admin), ma non compare più come voce di navigazione qui.
   const voci = permessi
-    ? PAGINE.filter((p) => puoVedere(permessi, p.id)).map((p) => ({ href: p.href, label: p.label }))
+    ? PAGINE.filter((p) => p.id !== "sicurezza" && puoVedere(permessi, p.id)).map((p) => ({
+        href: p.href,
+        label: p.label,
+      }))
     : [];
 
   return (
