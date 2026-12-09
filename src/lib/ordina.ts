@@ -162,12 +162,28 @@ export function formattaDataBreve(d: Date): string {
 }
 
 /**
+ * "Capitalizza" un testo: prima lettera maiuscola, il resto minuscolo
+ * (es. "MOZZARELLA PIZZA" -> "Mozzarella pizza") — molte descrizioni/UM
+ * arrivano tutte in maiuscolo dal parsing delle fatture, il che rende il
+ * messaggio WhatsApp finale difficile da leggere (14/12, richiesto da Mauro).
+ */
+function capitalizza(testo: string): string {
+  const pulito = testo.trim();
+  if (!pulito) return pulito;
+  return pulito.charAt(0).toUpperCase() + pulito.slice(1).toLowerCase();
+}
+
+/**
  * Testo del messaggio WhatsApp per l'ordine a un fornitore.
- * Formato "quantità UM descrizione", senza codice articolo.
+ * Formato "codice articolo (se presente) quantità UM descrizione", con UM e
+ * descrizione sempre "capitalizzate" (prima lettera maiuscola, resto
+ * minuscolo) invece che riportate tali e quali — molti dati arrivano tutti
+ * in maiuscolo dal parsing delle fatture (14/12, richiesto da Mauro).
  * Le righe sono sempre in ordine alfabetico per descrizione nel messaggio
  * finale, indipendentemente dall'ordine di visualizzazione a schermo
  * (quello personalizzato con le frecce ▲▼ serve solo per trovare
- * velocemente i prodotti mentre si compila l'ordine).
+ * velocemente i prodotti mentre si compila l'ordine). Il messaggio chiude
+ * sempre con un ringraziamento (14/12, richiesto da Mauro).
  */
 export function formattaMessaggioWhatsApp(
   fornitoreNome: string,
@@ -184,12 +200,15 @@ export function formattaMessaggioWhatsApp(
 
   const corpo = righeAlfabetiche
     .map((r) => {
-      const base = `${r.quantitaOrdine} ${r.unitaMostrata} ${r.prodotto.descrizione}`;
+      // Asterischi prima e dopo il codice: su WhatsApp lo rendono in grassetto
+      // (14/12, richiesto da Mauro).
+      const codice = r.prodotto.codice_articolo ? `*${r.prodotto.codice_articolo}* ` : "";
+      const base = `${codice}${r.quantitaOrdine} ${capitalizza(r.unitaMostrata)} ${capitalizza(r.prodotto.descrizione)}`;
       return r.quantitaOmaggio > 0 ? `${base} (+${r.quantitaOmaggio} omaggio)` : base;
     })
     .join("\n");
 
-  return `${intestazione}\n\n${corpo}`;
+  return `${intestazione}\n\n${corpo}\n\nGrazie!`;
 }
 
 /**
