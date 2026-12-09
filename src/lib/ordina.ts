@@ -200,10 +200,12 @@ export function formattaMessaggioWhatsApp(
 
   const corpo = righeAlfabetiche
     .map((r) => {
-      // Asterischi prima e dopo il codice: su WhatsApp lo rendono in grassetto
+      // Codice normale; asterischi prima e dopo quantità+UM (non il codice)
+      // per renderli in grassetto su WhatsApp — su suggerimento di un
+      // rappresentante, più utile avere in evidenza quanto ordinare
       // (14/12, richiesto da Mauro).
-      const codice = r.prodotto.codice_articolo ? `*${r.prodotto.codice_articolo}* ` : "";
-      const base = `${codice}${r.quantitaOrdine} ${capitalizza(r.unitaMostrata)} ${capitalizza(r.prodotto.descrizione)}`;
+      const codice = r.prodotto.codice_articolo ? `${r.prodotto.codice_articolo} ` : "";
+      const base = `${codice}*${r.quantitaOrdine} ${capitalizza(r.unitaMostrata)}* ${capitalizza(r.prodotto.descrizione)}`;
       return r.quantitaOmaggio > 0 ? `${base} (+${r.quantitaOmaggio} omaggio)` : base;
     })
     .join("\n");
